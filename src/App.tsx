@@ -10,7 +10,7 @@ import {
   updateClaim,
   updateClaimStatus,
 } from './lib/claims';
-import { checkSupabaseConnection } from './lib/supabase';
+import { checkSupabaseConnection, isDemoMode } from './lib/supabase';
 import {
   CLAIM_STATUSES,
   type Claim,
@@ -184,7 +184,9 @@ export function App() {
             )}
             {connection.status === 'connected' && (
               <span className="status-badge status-connected">
-                Connected to Supabase ✓
+                {isDemoMode
+                  ? 'Demo Mode (Sample Data) ✓'
+                  : 'Connected to Supabase ✓'}
               </span>
             )}
             {connection.status === 'error' && (

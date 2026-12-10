@@ -1,4 +1,12 @@
-import { supabase } from './supabase';
+import {
+  createDemoClaim,
+  deleteDemoClaim,
+  listDemoClaimActivity,
+  listDemoClaims,
+  updateDemoClaim,
+  updateDemoClaimStatus,
+} from './demoStore';
+import { isDemoMode, supabase } from './supabase';
 import type {
   Claim,
   ClaimActivity,
@@ -23,6 +31,10 @@ function normalizeClaim(row: Record<string, unknown>): Claim {
 }
 
 export async function listClaims(): Promise<Claim[]> {
+  if (isDemoMode) {
+    return listDemoClaims();
+  }
+
   const { data, error } = await supabase
     .from('claims')
     .select('*')
@@ -36,6 +48,10 @@ export async function listClaims(): Promise<Claim[]> {
 }
 
 export async function createClaim(input: ClaimCreateInput): Promise<Claim> {
+  if (isDemoMode) {
+    return createDemoClaim(input);
+  }
+
   const { data, error } = await supabase
     .from('claims')
     .insert({
@@ -73,6 +89,10 @@ export async function updateClaim(
   input: ClaimUpdateInput,
   previousStatus?: ClaimStatus
 ): Promise<Claim> {
+  if (isDemoMode) {
+    return updateDemoClaim(id, input, previousStatus);
+  }
+
   const { data, error } = await supabase
     .from('claims')
     .update({
@@ -110,6 +130,10 @@ export async function updateClaimStatus(
   status: ClaimStatus,
   previousStatus: ClaimStatus
 ): Promise<Claim> {
+  if (isDemoMode) {
+    return updateDemoClaimStatus(id, status, previousStatus);
+  }
+
   const { data, error } = await supabase
     .from('claims')
     .update({ status })
@@ -133,6 +157,10 @@ export async function updateClaimStatus(
 }
 
 export async function deleteClaim(id: string): Promise<void> {
+  if (isDemoMode) {
+    return deleteDemoClaim(id);
+  }
+
   const { error } = await supabase.from('claims').delete().eq('id', id);
 
   if (error) {
@@ -141,6 +169,10 @@ export async function deleteClaim(id: string): Promise<void> {
 }
 
 export async function listClaimActivity(claimId: string): Promise<ClaimActivity[]> {
+  if (isDemoMode) {
+    return listDemoClaimActivity(claimId);
+  }
+
   const { data, error } = await supabase
     .from('claim_activity')
     .select('*')

@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
+export const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
+
 const supabaseUrl =
   typeof window !== 'undefined'
     ? `${window.location.origin}/supabase`
@@ -16,6 +18,10 @@ export async function checkSupabaseConnection(): Promise<{
   connected: boolean;
   error?: string;
 }> {
+  if (isDemoMode) {
+    return { connected: true };
+  }
+
   if (!supabaseAnonKey) {
     return {
       connected: false,
