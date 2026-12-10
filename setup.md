@@ -34,9 +34,8 @@ gcloud projects add-iam-policy-binding "$PROJECT_ID" \
 
 TOKEN=$(gcloud auth application-default print-access-token)
 
-### Note: This overwrites any existing .env file
+### Append only. Do not overwrite .env — it already stores VITE_SUPABASE_ANON_KEY.
 
-echo "GOOGLE_CLOUD_PROJECT=$PROJECT_ID" > .env
-echo "STITCH_ACCESS_TOKEN=$TOKEN" >> .env
+printf '\nGOOGLE_CLOUD_PROJECT=%s\nSTITCH_ACCESS_TOKEN=%s\n' "$PROJECT_ID" "$TOKEN" >> .env
 
 echo "Secrets generated in .env"

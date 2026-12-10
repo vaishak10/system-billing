@@ -2,6 +2,10 @@
 
 A web application built with **Vite + React + TypeScript** and a **local Supabase** backend that replaces manual billing spreadsheets with a structured, auditable insurance claims workflow.
 
+**Live preview:** [https://vaishak10.github.io/system-billing/](https://vaishak10.github.io/system-billing/)
+
+The live preview is a static demo built by GitHub Actions (`.github/workflows/deploy.yml`) with `VITE_DEMO_MODE=true`. It does not connect to Supabase. Claims are seeded with sample data and saved in the browser's `localStorage`, so creates, edits, status changes, and deletes stay on that browser only. To use the real backend, follow the local setup below.
+
 ---
 
 ## 1. Local Setup
@@ -55,6 +59,43 @@ A web application built with **Vite + React + TypeScript** and a **local Supabas
 - `npm run build` — Type-check with TypeScript and build for production
 - `npm run lint` — Lint the codebase with `oxlint`
 
+The steps above are enough to run the billing app. Stitch is only needed when an agent should generate or edit wireframes.
+
+### Optional: Stitch for wireframes
+
+The screens in this app follow the wireframes in the Stitch project **Claims Billing Wireframes**:
+
+[https://stitch.withgoogle.com/projects/13388220041582962984](https://stitch.withgoogle.com/projects/13388220041582962984)
+
+That project is private to the Google account that created it. To let a local agent (Cursor, Claude, or another MCP client) open or change those designs, sign in twice: once as yourself, and once so the local MCP client can act as you. The full command list also lives in [`setup.md`](setup.md).
+
+1. **User login** (opens a browser):
+   ```sh
+   gcloud auth login
+   ```
+2. **Application Default Credentials** (lets the MCP server use your identity):
+   ```sh
+   gcloud auth application-default login
+   ```
+3. **Select the Google Cloud project, enable Stitch, and grant usage permission.** Replace the project id with your own:
+   ```sh
+   PROJECT_ID="[YOUR_PROJECT_ID]"
+   gcloud config set project "$PROJECT_ID"
+   gcloud beta services mcp enable stitch.googleapis.com --project="$PROJECT_ID"
+
+   USER_EMAIL=$(gcloud config get-value account)
+   gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+     --member="user:$USER_EMAIL" \
+     --role="roles/serviceusage.serviceUsageConsumer" \
+     --condition=None
+   ```
+4. **Store the token without replacing the Supabase key.** `.env` already holds `VITE_SUPABASE_ANON_KEY`. Append the Stitch values; do not overwrite the file:
+   ```sh
+   TOKEN=$(gcloud auth application-default print-access-token)
+   printf '\nGOOGLE_CLOUD_PROJECT=%s\nSTITCH_ACCESS_TOKEN=%s\n' "$PROJECT_ID" "$TOKEN" >> .env
+   ```
+   Point the local MCP client at Stitch with that token. In Cursor this lives in `.cursor/mcp.json`, which is gitignored and must not be committed.
+
 ---
 
 ## 2. High-Level Design (HLD)
@@ -66,6 +107,8 @@ Billing teams often track insurance claims in spreadsheets, which leads to dupli
 - **Dashboard & Table:** Instant KPI overview (`Total Claims`, `Pending Review`, `Approved & Paid`, `Total Billed`), live search, status filtering, sorting, and pagination.
 - **Create & Edit Flows:** A shared modal form with field validation, unique claim-number enforcement, locked identifiers on edit, and safe delete confirmation.
 - **Status Workflow & Audit Trail:** A slide-over detail drawer with a visual status stepper (`Draft → Submitted → Under Review → Approved → Paid`, plus `Denied`), one-click status transitions, and an automatic activity timeline.
+
+Those screens were built from the Stitch wireframes: the claims dashboard and table, the shared create/edit claim modal, and the claim detail drawer with its status workflow. Open the source designs here: [Claims Billing Wireframes](https://stitch.withgoogle.com/projects/13388220041582962984).
 
 ### System Flow
 
@@ -102,6 +145,7 @@ In both local and remote/port-forwarded environments, the browser talks to `<app
 │   ├── config.toml                   # Local Supabase configuration
 │   ├── migrations/                   # Versioned SQL schema & RLS policies
 │   └── seed.sql                      # Reproducible local seed data
+├── setup.md                          # Optional Google Cloud / Stitch MCP login
 ├── AGENTS.md                         # Universal multi-agent operating guide
 └── .cursor/
     ├── rules/                        # Always-on agent workflow rules
