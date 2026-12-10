@@ -1,0 +1,29 @@
+---
+description: Multi-agent feature delivery workflow and repository standards for the Claims Billing app
+alwaysApply: true
+---
+
+# Feature Delivery Workflow
+
+Follow this workflow whenever adding or modifying product features in this repository:
+
+## 1. Discovery Before Implementation
+- Never invent unstated product requirements (fields, statuses, permissions, workflows, or validation rules).
+- If a feature request is underspecified, ask concise clarifying questions first and confirm an acceptance checklist before editing code.
+
+## 2. Architecture & Independent Review
+- Plan database changes (`supabase/migrations/`), RLS policies, seed data (`supabase/seed.sql`), TypeScript types (`src/types/`), data operations (`src/lib/`), and UI components (`src/components/`) before implementing.
+- Review the plan for edge cases, duplicate-key handling, RLS access rules, and regressions against existing flows.
+
+## 3. Parallel Implementation & Testing
+- Keep Supabase access typed inside `src/lib/` using the shared client in `src/lib/supabase.ts`.
+- Preserve the `"Connected to Supabase ✓"` header indicator and existing claims workflows.
+- Add or update focused Vitest + React Testing Library tests alongside every UI or data-layer change.
+- Follow the neutral light theme and CSS tokens in `src/index.css`.
+
+## 4. Required Verification Gates
+Before finishing any task, run and verify:
+- `npm test`
+- `npm run build`
+- `npm run lint`
+- `npx supabase db reset` (whenever migrations or seed data change)
